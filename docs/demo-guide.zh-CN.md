@@ -29,7 +29,7 @@ GET /health
 ```json
 {
   "status": "ok",
-  "version": "0.6.0"
+  "version": "0.7.0"
 }
 ```
 
@@ -47,7 +47,7 @@ API_BASE_URL=http://127.0.0.1:8000 ./scripts/demo_flow.sh
 
 Demo 将：
 
-1. 检查 `/health` 的版本为 `0.6.0`。
+1. 检查 `/health` 的版本为 `0.7.0`。
 2. 创建任务和独立 WBS 根节点。
 3. 通过子节点 draft proposal 及其审批创建三个原子 WBS 节点：两节点主链和单节点供给链。
 4. 通过 draft proposal 及其审批创建两条同根依赖。

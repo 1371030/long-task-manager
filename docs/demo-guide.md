@@ -29,7 +29,7 @@ GET /health
 ```json
 {
   "status": "ok",
-  "version": "0.6.0"
+  "version": "0.7.0"
 }
 ```
 
@@ -47,7 +47,7 @@ The script requires `curl` and `jq`. It exits non-zero on a failed request or as
 
 The demo:
 
-1. Checks `/health` for version `0.6.0`.
+1. Checks `/health` for version `0.7.0`.
 2. Creates a task and independent WBS root.
 3. Creates three atomic WBS nodes through child draft proposals and approval: a two-node main chain and a one-node feeding chain.
 4. Creates both same-root dependencies through draft proposals and approval.
