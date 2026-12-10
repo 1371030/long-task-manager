@@ -132,6 +132,8 @@ This phase builds on the current parallel step variants and comparison groups ra
 
 **Goal:** Make long-running work understandable at a glance.
 
+The first slice adds a read-only task-detail overview of blocked dependencies, milestones, project buffer, weekly capacity warnings, and the latest manual review. Missing data is identified as unavailable; no delay is inferred without due dates. Heatmaps and trends below remain potential scope.
+
 Potential scope:
 
 - Milestone health indicators

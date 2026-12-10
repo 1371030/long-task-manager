@@ -898,6 +898,8 @@ export default function TaskPage() {
         )}
       </section>
 
+      <RiskOverview wbs={wbs} estimate={estimateBuffer} estimateNotice={estimateNotice} capacity={capacity} capacityNotice={capacityNotice} capacityWeek={capacityWeek} reviews={progressReviews} />
+
       <ProgressReviewCard
         taskStatus={detail.task.status}
         reviews={progressReviews}
@@ -979,6 +981,55 @@ export default function TaskPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+function RiskOverview({ wbs, estimate, estimateNotice, capacity, capacityNotice, capacityWeek, reviews }: {
+  wbs: WbsTree | null;
+  estimate: EstimateBufferRead | null;
+  estimateNotice: string | null;
+  capacity: ResourceCapacityReport | null;
+  capacityNotice: string | null;
+  capacityWeek: string;
+  reviews: ProgressReview[];
+}) {
+  const blocked = wbs?.nodes.filter((node) => node.status === "blocked") ?? [];
+  const nodeTitles = new Map(wbs?.nodes.map((node) => [node.id, node.title]) ?? []);
+  const latestReview = reviews.reduce<ProgressReview | null>((latest, review) => !latest || review.id > latest.id ? review : latest, null);
+  const currentCapacity = capacity?.week_start === capacityWeek ? capacity : null;
+
+  return (
+    <section className="card stack" aria-labelledby="risk-overview-heading">
+      <div>
+        <p className="eyebrow">Read-only overview</p>
+        <h2 id="risk-overview-heading">Progress and risk signals</h2>
+        <p>Evidence, not a schedule commitment. Milestones have no due dates; delay cannot be determined here.</p>
+      </div>
+      <div>
+        <h3>Dependencies and milestones</h3>
+        {!wbs ? <p>Unavailable: no WBS tree is loaded.</p> : <>
+          {blocked.length === 0 ? <p>No blocked nodes reported.</p> : <ul>{blocked.map((node) => <li key={node.id}><strong>{node.title}</strong> is blocked by {node.blocked_by_node_ids.map((id) => nodeTitles.get(id) ?? `Node ${id}`).join(", ") || "an unspecified dependency"}.</li>)}</ul>}
+          {wbs.milestones.length === 0 ? <p>No milestones recorded.</p> : <ul>{wbs.milestones.map((milestone) => <li key={milestone.id}>{milestone.title}: {milestone.status}</li>)}</ul>}
+          {wbs.rollup.reportable_node_count === 0 && <p>Progress unavailable: no reportable nodes.</p>}
+          {wbs.rollup.exclusion_reasons.length > 0 && <p>Excluded: {wbs.rollup.exclusion_reasons.join(", ")}.</p>}
+        </>}
+      </div>
+      <div>
+        <h3>Project buffer</h3>
+        {estimateNotice ? <p>Unavailable: {estimateNotice}</p> : !estimate || estimate.project_buffer.availability === "unavailable" ? <p>Unavailable: {estimate?.project_buffer.reason ?? estimate?.reason ?? "no estimate data loaded"}.</p> : <p>Status: {estimate.project_buffer.status.replaceAll("_", " ")}. {estimate.project_buffer.consumption_percent === null ? (estimate.project_buffer.zero_buffer_reason ?? "Consumption percentage unavailable.") : `${estimate.project_buffer.consumption_percent}% consumed.`}</p>}
+      </div>
+      <div>
+        <h3>Capacity · week of {capacityWeek}</h3>
+        {capacityNotice ? <p>Unavailable: {capacityNotice}</p> : !currentCapacity ? <p>Unavailable: no capacity report loaded for this week.</p> : currentCapacity.warnings.length ? <ul>{currentCapacity.warnings.map((warning, index) => <li key={`${warning.code}-${index}`}>{warning.message}</li>)}</ul> : <p>No capacity warnings reported for this week.</p>}
+      </div>
+      <div>
+        <h3>Latest manual review</h3>
+        {!latestReview ? <p>Not assessed: no progress review recorded.</p> : <>
+          <p>{latestReview.classification.replaceAll("_", " ")} · recorded {new Date(latestReview.created_at).toLocaleString()} · expected {latestReview.expected_progress_percent}%, actual {latestReview.actual_progress_percent}%.</p>
+          {latestReview.observations.length > 0 && <ul>{latestReview.observations.map((observation, index) => <li key={`${observation.code}-${index}`}>{observation.message}</li>)}</ul>}
+        </>}
+      </div>
+    </section>
   );
 }
 

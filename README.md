@@ -141,7 +141,7 @@ The first startup creates the SQLite database automatically. Keep this terminal 
 - Health check: <http://127.0.0.1:8000/health>
 - OpenAPI documentation: <http://127.0.0.1:8000/docs>
 
-The health response should report `"status": "ok"` and version `0.6.0`.
+The health response should report `"status": "ok"` and version `0.7.0`.
 
 ### 3. Install and start the frontend
 

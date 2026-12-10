@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 - Read-only risk overview
+
+- Add a task-detail overview of blocked WBS nodes, milestone states, project buffer, weekly capacity warnings, and the latest manual progress review.
+- Explain unavailable data and show review timestamps; the overview does not infer deadlines or change task state.
+- Heatmaps, automatic trends, and deadline-based delay detection remain future work.
+
 ## 0.4.0 - Time estimates and project buffers
 
 Minor release adding explainable, read-only schedule guidance to the independent WBS planning layer.

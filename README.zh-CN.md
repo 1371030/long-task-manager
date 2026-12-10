@@ -141,7 +141,7 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 - 健康检查：<http://127.0.0.1:8000/health>
 - OpenAPI 文档：<http://127.0.0.1:8000/docs>
 
-健康检查应返回 `"status": "ok"` 和版本 `0.6.0`。
+健康检查应返回 `"status": "ok"` 和版本 `0.7.0`。
 
 ### 3. 安装并启动前端
 
