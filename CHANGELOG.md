@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 - Step focus workspace
+
+- Add an optional task workflow mode that follows the current step and collapses the graph without changing execution state.
+- Keep other steps needing review or recovery accessible, and restore the previous selection when leaving focus mode.
+- Focus timers and notification suppression remain future work.
+
 ## 0.7.0 - Read-only risk overview
 
 - Add a task-detail overview of blocked WBS nodes, milestone states, project buffer, weekly capacity warnings, and the latest manual progress review.

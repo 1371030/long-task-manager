@@ -148,6 +148,8 @@ The UI should show why an item is healthy, at risk, or delayed rather than relyi
 
 **Goal:** Support individual execution without turning the system into a notification-heavy productivity suite.
 
+The first slice adds an optional focus mode in the task workflow. It follows the current step, reuses its existing controls, and keeps other steps needing review or recovery visible. It does not change workflow state.
+
 Potential scope:
 
 - A focused execution workspace for the active step

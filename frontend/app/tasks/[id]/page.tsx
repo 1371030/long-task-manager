@@ -880,6 +880,7 @@ export default function TaskPage() {
         <div className="muted-panel stack">
           <div className="section-heading">
             <h3>Current status</h3>
+            <a href="#task-workflow">Go to workflow</a>
             <span className="badge">{detail.progress.progress_percent}% complete</span>
           </div>
           {currentStep ? (
@@ -974,7 +975,7 @@ export default function TaskPage() {
         </section>
 
         <section className="stack">
-          <StepFlowCanvas taskId={taskId} taskStatus={detail.task.status} steps={detail.steps} currentStepId={activeStepId} runsByStep={runsByStep} comparisonGroups={comparisonGroups} refresh={refresh} setError={setError} nowMs={nowMs} />
+          <StepFlowCanvas taskId={taskId} taskStatus={detail.task.status} steps={detail.steps} currentStepId={activeStepId} focusStepId={currentStep?.id ?? activeStepId} runsByStep={runsByStep} comparisonGroups={comparisonGroups} refresh={refresh} setError={setError} nowMs={nowMs} />
           <CapabilityInvocations invocations={capabilityInvocations} taskId={taskId} refresh={refresh} setError={setError} />
           <Timeline events={timeline} />
           <Artifacts artifacts={artifacts} />
@@ -1778,6 +1779,7 @@ function StepFlowCanvas({
   taskStatus,
   steps,
   currentStepId,
+  focusStepId,
   runsByStep,
   comparisonGroups,
   refresh,
@@ -1788,6 +1790,7 @@ function StepFlowCanvas({
   taskStatus: string;
   steps: Step[];
   currentStepId: number | null;
+  focusStepId: number | null;
   runsByStep: RunsByStep;
   comparisonGroups: Record<number, StepComparisonGroup>;
   refresh: () => Promise<void>;
@@ -1795,6 +1798,7 @@ function StepFlowCanvas({
   nowMs: number;
 }) {
   const nextStepId = currentStepId;
+  const [focusMode, setFocusMode] = useState(false);
   const [selectedStepId, setSelectedStepId] = useState<number | null>(() => initialSelectedStepId(steps, currentStepId));
 
   useEffect(() => {
@@ -1822,25 +1826,43 @@ function StepFlowCanvas({
   const { nodes, edges } = layoutStepGraph(steps);
   const nodeById = new Map(nodes.map((node) => [node.step.id, node]));
   const runningNode = nodes.find((node) => node.step.status === "running") ?? null;
-  const selectedNode = selectedStepId === null ? null : nodeById.get(selectedStepId) ?? null;
+  const focusNode = focusStepId === null ? null : nodeById.get(focusStepId) ?? null;
+  const selectedNode = focusMode ? focusNode : selectedStepId === null ? null : nodeById.get(selectedStepId) ?? null;
+  const otherAttentionSteps = focusMode ? steps.filter((step) => step.is_active && step.id !== focusStepId && ["waiting_review", "failed", "needs_revision"].includes(step.status)) : [];
   const selectedStep = selectedNode?.step ?? null;
   const selectedRuns = selectedStep ? runsByStep[selectedStep.id] ?? [] : [];
   const canvasWidth = Math.max(640, ...nodes.map((node) => node.x + node.width + workflowPadding));
   const canvasHeight = Math.max(260, ...nodes.map((node) => node.y + node.height + workflowPadding));
 
   return (
-    <section className="card stack workflow-card">
+    <section id="task-workflow" className="card stack workflow-card">
       <div className="row between workflow-toolbar">
         <h2>Task workflow</h2>
         <div className="row workflow-status-pills">
           {runningNode && <span className="badge running-badge">Running: Step {runningNode.displayOrder} · {runningNode.step.title}</span>}
           {!runningNode && nextStepId !== null && <span className="badge">Next step: {nextStepId}</span>}
+          <button type="button" className="secondary" aria-pressed={focusMode} disabled={!focusMode && !focusNode} onClick={() => setFocusMode(!focusMode)}>Focus mode</button>
         </div>
       </div>
 
+      {focusMode && <p>Focus mode shows the current step and its existing controls. It does not start or pause work.</p>}
+      {otherAttentionSteps.length > 0 && (
+        <div className="stack">
+          <h3>Other steps needing attention</h3>
+          <div className="row">
+            {otherAttentionSteps.map((step) => (
+              <button key={step.id} type="button" className="secondary" onClick={() => {
+                setSelectedStepId(step.id);
+                setFocusMode(false);
+              }}>{step.title} · {statusLabel(stepStatusLabels, step.status)}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {steps.length === 0 ? <EmptyState title="No workflow steps">Generate a plan or add the first step to start the workflow.</EmptyState> : (
         <>
-          <div className="workflow-canvas-shell">
+          {!focusMode && <div className="workflow-canvas-shell">
             <div className="workflow-canvas-scroll">
               <div className="workflow-board" style={{ width: canvasWidth, height: canvasHeight }}>
                 <svg className="workflow-edges" width={canvasWidth} height={canvasHeight} viewBox={`0 0 ${canvasWidth} ${canvasHeight}`} aria-hidden="true">
@@ -1894,9 +1916,9 @@ function StepFlowCanvas({
                 })}
               </div>
             </div>
-          </div>
+          </div>}
 
-          <div className="workflow-detail-panel item stack">
+          <div key={selectedStep?.id} className="workflow-detail-panel item stack">
             {selectedStep ? (
               <>
                 <div className="row between">
@@ -1926,7 +1948,11 @@ function StepFlowCanvas({
                 )}
               </>
             ) : (
-              <EmptyState title="Select a step">Select a workflow node to inspect and operate on that step.</EmptyState>
+              focusMode ? (
+                <EmptyState title="No current step">Exit focus mode to inspect the workflow and previous runs.</EmptyState>
+              ) : (
+                <EmptyState title="Select a step">Select a workflow node to inspect and operate on that step.</EmptyState>
+              )
             )}
           </div>
         </>
